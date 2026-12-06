@@ -82,14 +82,15 @@ end
 
 ---@param kind MsgKind
 ---@param content NoiceContent[]
-function M.on_show(event, kind, content, replace_last)
+---@param id? integer|string Message ID supplied by Neovim 0.12+
+function M.on_show(event, kind, content, replace_last, _history, _append, id)
   if kind == M.kinds.return_prompt then
     return M.on_return_prompt()
   elseif kind == M.kinds.confirm or kind == M.kinds.confirm_sub or kind == M.kinds.number_prompt then
     return M.on_confirm(event, kind, content)
   end
 
-  if State.skip(event, kind, content, replace_last) then
+  if State.skip(event, kind, content, replace_last, id) then
     return
   end
 
