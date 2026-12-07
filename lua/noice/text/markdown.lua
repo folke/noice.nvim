@@ -99,12 +99,14 @@ function M.parse(text, opts)
         l = l + 1
       end
 
-      local prev = ret[#ret]
-      if prev and not M.is_rule(prev.line) then
-        table.insert(ret, { line = "" })
-      end
+      if #block.code > 0 then
+        local prev = ret[#ret]
+        if prev and not M.is_rule(prev.line) then
+          table.insert(ret, { line = "" })
+        end
 
-      table.insert(ret, block)
+        table.insert(ret, block)
+      end
       l = l + 1
       eat_nl()
     elseif M.is_rule(line) then

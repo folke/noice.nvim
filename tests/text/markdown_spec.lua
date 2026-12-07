@@ -28,6 +28,20 @@ function M.test()
       local extmarks = vim.api.nvim_buf_get_extmarks(buf, ns, 0, -1, {})
       assert.equal(chars:len(), #extmarks)
     end)
+
+    it("renders hover markdown with empty or blank fenced code blocks without range errors", function()
+      require("noice.config").setup()
+      local Message = require("noice.message")
+      for _, input in ipairs({ "```zig\n```\nhello", "```zig\n\n```\nhello", "```zig\n```" }) do
+        local msg = Message("lsp", "hover")
+        Markdown.format(msg, input)
+        msg:trim_empty_lines()
+        local buf = vim.api.nvim_create_buf(false, true)
+        assert.has_no.errors(function()
+          msg:render(buf, ns)
+        end)
+      end
+    end)
   end)
 end
 
@@ -208,6 +222,16 @@ local b
       { line = "  indented" },
       { line = "&" },
     },
+  },
+  {
+    input = "```zig\n```\nhello",
+    output = {
+      { line = "hello" },
+    },
+  },
+  {
+    input = "```zig\n```",
+    output = {},
   },
 }
 M.test()
