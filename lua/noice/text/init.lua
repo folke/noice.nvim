@@ -60,7 +60,7 @@ function NoiceText:highlight(bufnr, ns_id, linenr, byte_start)
   end
 
   if self.extmark.lang then
-    local range = { linenr - self.extmark.lines, 0, linenr, byte_start + 1 }
+    local range = { math.max(0, linenr - self.extmark.lines), 0, linenr, byte_start + 1 }
     if self.extmark.col then
       range[2] = byte_start + self.extmark.col - 1
     end
