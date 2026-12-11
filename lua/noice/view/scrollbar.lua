@@ -141,7 +141,10 @@ function Scrollbar:update()
 
   local view = vim.api.nvim_win_call(self.winnr, vim.fn.winsaveview)
 
-  local pct = math.min(view.topline / (buf_height - dim.height + 1), 1)
+  local pct = 0
+  if view.topline > 1 or view.skipcol > 0 then
+    pct = math.min(view.topline / (buf_height - dim.height + 1), 1)
+  end
 
   local thumb_offset = math.floor(pct * (dim.height - thumb_height) + 0.5)
 
