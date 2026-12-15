@@ -205,6 +205,9 @@ function M.show(state)
   else
     M.create(items, opts)
   end
+  if M.scroll then
+    M.scroll:update()
+  end
 
   M.on_select(state, false)
   -- redraw is needed when in blocking mode
