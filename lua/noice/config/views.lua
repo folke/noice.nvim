@@ -143,6 +143,7 @@ M.defaults = {
   cmdline = {
     backend = "popup",
     relative = "editor",
+    zindex = 200,
     position = {
       row = "100%",
       col = 0,
