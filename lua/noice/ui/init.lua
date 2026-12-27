@@ -18,6 +18,7 @@ local queue = {}
 
 local timer = (vim.uv or vim.loop).new_timer()
 local processing = false
+local prompt_autocmd
 
 function M.process_queue()
   processing = true
@@ -95,6 +96,27 @@ function M.ui_attach_cb(handler, event, kind, ...)
 end
 
 function M.enable()
+  if prompt_autocmd then
+    return
+  end
+  -- Neovim 0.13 can run scheduled callbacks while a hit-enter prompt
+  -- is open. Attaching then can make every queue update redraw the prompt.
+  if vim.fn.has("nvim-0.13") == 1 and vim.api.nvim_get_mode().mode == "r" then
+    prompt_autocmd = vim.api.nvim_create_autocmd("ModeChanged", {
+      pattern = "r:*",
+      once = true,
+      callback = function()
+        vim.schedule(function()
+          if prompt_autocmd then
+            prompt_autocmd = nil
+            M.enable()
+          end
+        end)
+      end,
+    })
+    return
+  end
+
   local options = M.setup()
 
   if vim.tbl_isempty(options) then
@@ -156,6 +178,10 @@ function M.redirect()
 end
 
 function M.disable()
+  if prompt_autocmd then
+    pcall(vim.api.nvim_del_autocmd, prompt_autocmd)
+    prompt_autocmd = nil
+  end
   if M._attached then
     M._attached = false
     vim.ui_detach(Config.ns)
