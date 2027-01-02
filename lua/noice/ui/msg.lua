@@ -135,12 +135,15 @@ function M.on_showmode(event, content)
   end
   local message = M.get(event)
   if vim.tbl_isempty(content) then
-    if event == "msg_showmode" then
+    if event == "msg_showmode" or event == "msg_showcmd" then
       Manager.remove(message)
     end
   else
     message:set(content)
     Manager.add(message)
+  end
+  if event == "msg_showcmd" then
+    vim.cmd.redrawstatus()
   end
 end
 M.on_showcmd = M.on_showmode
